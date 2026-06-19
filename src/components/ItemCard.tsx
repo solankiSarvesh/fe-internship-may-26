@@ -7,18 +7,44 @@ const CATEGORY_COLORS: Record<string, string> = {
   Language:  'bg-orange-500/20 text-orange-300',
 }
 
-export function ItemCard({ item }: { item: Item }) {
+function HighlightText({ text, highlight }: { text: string; highlight: string }) {
+  if (!highlight.trim()) {
+    return <>{text}</>
+  }
+  const escaped = highlight.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const regex = new RegExp(`(${escaped})`, 'gi')
+  const parts = text.split(regex)
+  return (
+    <>
+      {parts.map((part, i) =>
+        regex.test(part) ? (
+          <mark key={i} className="bg-indigo-500/35 text-indigo-200 rounded px-0.5 font-medium border-b border-indigo-400/50">
+            {part}
+          </mark>
+        ) : (
+          part
+        )
+      )}
+    </>
+  )
+}
+
+export function ItemCard({ item, query }: { item: Item; query: string }) {
   return (
     <div className="bg-gray-800 rounded-xl p-4 border border-gray-700 hover:border-gray-600 transition-colors">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="text-white font-semibold text-sm">{item.name}</h3>
+            <h3 className="text-white font-semibold text-sm">
+              <HighlightText text={item.name} highlight={query} />
+            </h3>
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${CATEGORY_COLORS[item.category] ?? 'bg-gray-600/20 text-gray-300'}`}>
-              {item.category}
+              <HighlightText text={item.category} highlight={query} />
             </span>
           </div>
-          <p className="text-gray-400 text-xs leading-relaxed line-clamp-2">{item.description}</p>
+          <p className="text-gray-400 text-xs leading-relaxed line-clamp-2">
+            <HighlightText text={item.description} highlight={query} />
+          </p>
         </div>
         <div className="flex items-center gap-1 text-xs text-gray-400 flex-shrink-0">
           <svg className="h-3.5 w-3.5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
