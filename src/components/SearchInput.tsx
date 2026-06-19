@@ -12,7 +12,11 @@ export function SearchInput({ value, onChange, placeholder = 'Search...' }: Sear
   useEffect(() => {
     inputRef.current?.focus()
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === '/' && document.activeElement !== inputRef.current) {
+      const isSearchFocusKey = 
+        (e.key === '/' && document.activeElement !== inputRef.current) ||
+        (e.key === 'k' && (e.ctrlKey || e.metaKey))
+
+      if (isSearchFocusKey) {
         e.preventDefault()
         inputRef.current?.focus()
       }
